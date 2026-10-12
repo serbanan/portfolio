@@ -49,6 +49,10 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   };
 
+  function headerContentMarkup(content) {
+    return `<div class="header-content">${content}</div>`;
+  }
+
   let currentActiveRow = null;
   let currentActiveHeader = null;
   let isHoveringRow = false;
@@ -146,7 +150,7 @@ document.addEventListener("DOMContentLoaded", function() {
   function showHeaderPreview(type) {
     if (!headerContent[type]) return;
     if (hoverScrollable) {
-      hoverScrollable.innerHTML = `<div style="padding:2em 1em;color:#222;">${headerContent[type].preview}</div>`;
+      hoverScrollable.innerHTML = headerContentMarkup(headerContent[type].preview);
     }
     if (hoverPreview) hoverPreview.style.display = "";
     if (fullPreview) fullPreview.style.display = "none";
@@ -157,7 +161,7 @@ document.addEventListener("DOMContentLoaded", function() {
     if (!headerContent[type]) return;
     if (fullScrollable) {
       fullPreviewLoadSession++;
-      fullScrollable.innerHTML = `<div style="padding:2em 1em;color:#222;">${headerContent[type].full}</div>`;
+      fullScrollable.innerHTML = headerContentMarkup(headerContent[type].full);
     }
     if (fullPreview) fullPreview.style.display = "";
     if (hoverPreview) hoverPreview.style.display = "none";
@@ -236,6 +240,21 @@ document.addEventListener("DOMContentLoaded", function() {
       showHeaderFull("contact");
       fullPreviewLoadSession++;
       history.pushState(null, '', '#contact');
+    });
+  }
+
+  const mobilePreviewClose = document.querySelector(".mobile-preview-close");
+  if (mobilePreviewClose) {
+    mobilePreviewClose.addEventListener("click", function() {
+      currentActiveHeader = null;
+      if (aboutLink) aboutLink.classList.remove("active");
+      if (contactLink) contactLink.classList.remove("active");
+      if (fullScrollable) fullScrollable.innerHTML = "";
+      if (fullPreview) fullPreview.style.display = "none";
+      if (projectDescription) projectDescription.textContent = "";
+      fullPreviewLoadSession++;
+      showMobilePreviewArea(false);
+      history.pushState(null, '', window.location.pathname + window.location.search);
     });
   }
 

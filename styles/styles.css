@@ -155,6 +155,10 @@ body { padding-bottom: 3.5em; }
   padding-right: 2.5rem;
 }
 
+.mobile-preview-close {
+  display: none;
+}
+
 .header-aligned {
   min-height: 4.5rem;
   display: flex;
@@ -200,6 +204,36 @@ body { padding-bottom: 3.5em; }
   border-radius: 0px;
   background: #fff;
   display: block;
+}
+
+.header-content {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2em 1em;
+  color: #222;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.header-content h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+.header-content h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.header-content p {
+  margin: 0 0 0.75rem;
+}
+
+.header-content ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
 }
 
 /* Notebook styles */
@@ -296,14 +330,64 @@ body { padding-bottom: 3.5em; }
     align-items: flex-start;
   }
   .preview-area {
-    order: 2;
+    display: none;
+    position: fixed;
+    z-index: 100;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90vw;
+    max-height: 80vh;
+    max-height: 80dvh;
+    box-sizing: border-box;
+    border: 1px solid #ececec;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
     min-width: 0;
     max-width: unset;
-    width: 100vw;
     padding-left: 0;
     padding-right: 0;
     align-items: stretch;
+    overflow: hidden;
+  }
+  .preview-area.show-mobile-preview {
     display: flex;
+  }
+  .mobile-preview-close {
+    display: none;
+  }
+  .preview-area.show-mobile-preview .mobile-preview-close {
+    display: block;
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    z-index: 1;
+    border: 0;
+    padding: 0.25rem;
+    background: transparent;
+    color: #111;
+    font: inherit;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .preview-area .header-aligned {
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 1rem 3.25rem 0 1.25rem;
+    margin: 0;
+  }
+  .preview-area .full-preview {
+    min-height: 0;
+  }
+  .preview-area .full-scrollable {
+    max-height: calc(80vh - 4rem);
+    max-height: calc(80dvh - 4rem);
+    padding: 0.5rem 1.25rem 1.25rem;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .preview-area .header-content {
+    padding: 0.5rem 0 1rem;
   }
   .column-content {
     order: 3;
