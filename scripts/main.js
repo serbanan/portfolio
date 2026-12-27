@@ -11,20 +11,42 @@ document.addEventListener("DOMContentLoaded", function() {
   const aboutLink = document.getElementById("about-link");
   const contactLink = document.getElementById("contact-link");
 
-  // --- PRELOAD FIRST IMAGE FOR INSTANT HOVER ---
-  projectRows.forEach(row => {
-    const images = JSON.parse(row.getAttribute("data-images") || "[]");
-    if(images[0]) {
-      const img1 = new window.Image();
-      img1.src = images[0];
+  // --- RESPONSIVE IMAGES ---
+  // Smaller sizes are made by scripts/make_images.py. If one is missing, the
+  // original is used instead.
+  const PREVIEW_SIZES = "(max-width: 740px) 99vw, 38vw";
+
+  function setImageSource(img, url) {
+    const base = url.replace(/\.webp$/, "");
+    if (base !== url) {
+      img.addEventListener("error", function() {
+        img.removeAttribute("srcset");
+      }, { once: true });
+      img.sizes = PREVIEW_SIZES;
+      img.srcset = `${base}-640.webp 640w, ${base}-960.webp 960w, ${url} 1280w`;
     }
-    if(images[1]) {
-      const img2 = new window.Image();
-      img2.src = images[1];
-    }
+    img.src = url;
+  }
+
+  // Let the browser handle new-tab clicks (Ctrl/Cmd/Shift/Alt) on links
+  function isModifiedClick(event) {
+    return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+  }
+
+  // --- PRELOAD HOVER IMAGES (desktop only, once the page has loaded) ---
+  window.addEventListener("load", function() {
+    if (isMobile()) return;
+    projectRows.forEach(row => {
+      const images = JSON.parse(row.getAttribute("data-images") || "[]");
+      if (images[0]) {
+        const img = new window.Image();
+        img.fetchPriority = "low";
+        setImageSource(img, images[0]);
+      }
+    });
   });
 
-  // About & Contact content
+  // About & Contact content (keep in step with about/index.html)
   const headerContent = {
     "about": {
       preview: "About me & about work",
@@ -133,10 +155,10 @@ document.addEventListener("DOMContentLoaded", function() {
         fullScrollable.innerHTML = "";
         images.forEach(function(url, idx) {
           const img = document.createElement("img");
-          img.src = url;
           // Use alt text from data-alts, with fallback
           img.alt = alts[idx] || `Fine art photography by Andrei Serban - ${projectTitle} image ${idx + 1}`;
           img.loading = "lazy";
+          setImageSource(img, url);
           fullScrollable.appendChild(img);
         });
       }
@@ -194,6 +216,7 @@ document.addEventListener("DOMContentLoaded", function() {
       }, 10);
     });
     aboutLink.addEventListener("click", function(e) {
+      if (isModifiedClick(e)) return;
       e.preventDefault();
       projectRows.forEach(r => r.classList.remove("active"));
       if (contactLink) contactLink.classList.remove("active");
@@ -231,6 +254,7 @@ document.addEventListener("DOMContentLoaded", function() {
       }, 10);
     });
     contactLink.addEventListener("click", function(e) {
+      if (isModifiedClick(e)) return;
       e.preventDefault();
       projectRows.forEach(r => r.classList.remove("active"));
       if (aboutLink) aboutLink.classList.remove("active");
@@ -274,10 +298,9 @@ document.addEventListener("DOMContentLoaded", function() {
         hoverScrollable.innerHTML = "";
         if (images.length > 0) {
           const img = document.createElement("img");
-          img.src = images[0];
           // Use alt text from data-alts, with fallback
           img.alt = alts[0] || `Fine art photography by Andrei Serban - ${projectTitle}`;
-          img.loading = "lazy";
+          setImageSource(img, images[0]);
           hoverScrollable.appendChild(img);
         }
       }
@@ -309,7 +332,10 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     row.addEventListener("click", function(event) {
-      if (event.target.closest("a")) return;
+      if (event.target.closest("a")) {
+        if (isModifiedClick(event)) return;
+        event.preventDefault();
+      }
       projectRows.forEach(r => r.classList.remove("active"));
       row.classList.add("active");
       if (aboutLink) aboutLink.classList.remove("active");
@@ -362,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // Always re-render on mobile
     const projects = document.querySelectorAll('.project-row.item');
     mobileList.innerHTML = "";
-    projects.forEach(row => {
+    projects.forEach((row, projectIdx) => {
       const title = row.querySelector('.project-title')?.textContent || "";
       const year = row.querySelector('.project-year')?.textContent || "";
       let images = [];
@@ -373,7 +399,8 @@ document.addEventListener("DOMContentLoaded", function() {
       block.className = "mobile-project-block";
       const titleRow = document.createElement('div');
       titleRow.className = "mobile-project-title-row";
-      const titleSpan = document.createElement('span');
+      const titleSpan = document.createElement('a');
+      titleSpan.href = row.getAttribute("data-page-url") || "/";
       titleSpan.className = "mobile-project-title";
       titleSpan.textContent = title;
       const yearSpan = document.createElement('span');
@@ -400,7 +427,7 @@ document.addEventListener("DOMContentLoaded", function() {
       carousel.style.position = "relative";
 
       // SEO UPDATE: Add alt text to mobile carousel images
-      // First image loads instantly, others lazy (data-src)
+      // Images load as their carousel gets close to the screen (data-src)
       const alts = JSON.parse(row.getAttribute("data-alts") || "[]");
       const projectTitle = row.getAttribute("data-project-id") || "";
       
@@ -418,11 +445,7 @@ document.addEventListener("DOMContentLoaded", function() {
         img.style.margin = "0";
         img.style.opacity = "0";
         img.style.transition = "opacity 0.35s cubic-bezier(.4,0,.2,1)";
-        if (idx === 0) {
-          img.src = src;
-        } else {
-          img.dataset.src = src;
-        }
+        img.dataset.src = src;
         img.addEventListener("load", function() {
           img.classList.add("loaded");
           img.style.opacity = "1";
@@ -468,13 +491,24 @@ document.addEventListener("DOMContentLoaded", function() {
         setTimeout(() => snapToClosestImage(carousel, imgEls), 50);
       });
 
-      // LAZY LOAD the first visible images right now
-      lazyLoadImagesInView(carousel, imgEls);
-
       wrapper.appendChild(carousel);
       block.appendChild(titleRow);
       block.appendChild(wrapper);
       mobileList.appendChild(block);
+
+      // The first project loads right away, the others shortly before they
+      // scroll into view
+      if (projectIdx === 0 || !("IntersectionObserver" in window)) {
+        if (projectIdx === 0 && imgEls[0]) imgEls[0].fetchPriority = "high";
+        lazyLoadImagesInView(carousel, imgEls);
+      } else {
+        new IntersectionObserver(function(entries, observer) {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            lazyLoadImagesInView(carousel, imgEls);
+          }
+        }, { rootMargin: "800px 0px" }).observe(block);
+      }
     });
     mobileList.style.display = "block";
   }
@@ -508,7 +542,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const visibleIdx = getCurrentIndex(carousel, imgEls);
     [visibleIdx - 1, visibleIdx, visibleIdx + 1].forEach(idx => {
       if (imgEls[idx] && !imgEls[idx].src && imgEls[idx].dataset.src) {
-        imgEls[idx].src = imgEls[idx].dataset.src;
+        setImageSource(imgEls[idx], imgEls[idx].dataset.src);
       }
     });
   }

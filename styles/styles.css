@@ -103,6 +103,7 @@ body { padding-bottom: 3.5em; }
 .project-title {
   font-size: 1.08rem;
   color: #111;
+  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,7 +120,8 @@ body { padding-bottom: 3.5em; }
 
 .project-row:hover .project-title,
 .project-row.hovering .project-title,
-.project-row:focus .project-title {
+.project-row:focus .project-title,
+.project-title:focus-visible {
   color: #1976d2;
   text-decoration: underline;
 }
@@ -429,6 +431,7 @@ body { padding-bottom: 3.5em; }
     font-weight: 500;
     letter-spacing: 0.01em;
     color: #111;
+    text-decoration: none;
     font-size: 1.08rem;
   }
   .mobile-project-year {

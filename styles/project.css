@@ -50,6 +50,24 @@ a:focus {
   text-decoration: none;
 }
 
+.project-page-header .project-page-about {
+  float: right;
+  font-weight: 400;
+}
+
+.about-text {
+  max-width: 680px;
+}
+
+.about-text h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.about-text ul {
+  padding-left: 1.2rem;
+}
+
 .project-breadcrumb {
   margin: 0;
   color: #555;
